@@ -54,13 +54,24 @@ function draw(flipped) {
 	return out.join('\n');
 }
 
-pre.addEventListener('pointerdown', (e) => {
+// press flips the key under the pointer, if any. Holding the button and
+// dragging moves the press from key to key.
+let pressing = false;
+function press(e) {
 	const box = pre.getBoundingClientRect();
 	const col = Math.floor(((e.clientX - box.left) / box.width) * lines[0].length);
 	const row = Math.floor(((e.clientY - box.top) / box.height) * lines.length / 4);
 	const key = keys.find((k) => k.row === row && col >= k.col && col <= k.col + k.label.length + 2);
-	if (key) pre.textContent = draw(key);
+	pre.textContent = key ? draw(key) : art;
+}
+pre.addEventListener('pointerdown', (e) => {
+	pressing = true;
+	press(e);
 });
+pre.addEventListener('pointermove', (e) => pressing && press(e));
 for (const type of ['pointerup', 'pointerleave', 'pointercancel']) {
-	pre.addEventListener(type, () => (pre.textContent = art));
+	pre.addEventListener(type, () => {
+		pressing = false;
+		pre.textContent = art;
+	});
 }
