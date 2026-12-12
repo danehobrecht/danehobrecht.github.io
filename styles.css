@@ -325,6 +325,9 @@ details {
 			width: 100%;
 			box-sizing: border-box;
 		}
+		& ul {
+			text-align: left;
+		}
 	}
 }
 
