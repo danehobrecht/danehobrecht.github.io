@@ -163,6 +163,7 @@ details {
 .v-list {
 	margin-left: -16px;
 	& li:not(:last-child) { margin-bottom: 8px; }
+	& ul { margin-top: 8px; }
 }
 
 .passive {
