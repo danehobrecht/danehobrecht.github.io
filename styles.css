@@ -163,7 +163,12 @@ details {
 .v-list {
 	margin-left: -16px;
 	& li:not(:last-child) { margin-bottom: 8px; }
-	& ul { margin-top: 8px; }
+	& ul { margin-top: 12px; }
+}
+
+.rotations {
+	padding-left: 24px;
+	& li:not(:last-child) { margin-bottom: 12px; }
 }
 
 .passive {
