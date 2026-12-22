@@ -549,35 +549,137 @@ details {
 		font-size: 1.24rem;
 		font-family: monospace, Lucida Console, Courier New;
 	}
-	& #bop {
-		width: 320px;
-		height: auto;
-		margin: auto;
+	& #books {
+		gap: 24px;
+		display: flex;
 		font-size: 0.64rem;
-		& a {
-			display: block;
+		justify-content: center;
+		& div {
+			width: min-content;
 			& img {
-				width: 100%;
-				vertical-align: bottom;
+				height: min(256px, 56vw);
+				display: block;
 			}
-			&:focus { outline-offset: 4px; }
+			& a:focus { outline-offset: 4px; }
 		}
 	}
-	& #first-example { padding-right: 15px; }
+	& #try {
+		margin: 24px auto;
+		max-width: 672px;
+	}
+	& [hidden] { display: none; }
+	& .field { position: relative; }
+	& #program, & #screen, & .code pre, & #menu {
+		margin: 0;
+		padding: 8px;
+		color: #000000ff;
+		text-align: left;
+		line-height: 20px;
+		border-radius: 4px;
+		box-sizing: border-box;
+		border: 2px solid #666666ff;
+		background-color: #ffffffff;
+	}
+	& #program, & #screen, & #screen *, & .code pre, & #menu, & #wide {
+		tab-size: 4;
+		font-size: 1rem;
+		font-family: "pfm", monospace, Lucida Console, Courier New;
+	}
+	& #program {
+		width: 100%;
+		display: block;
+		overflow: auto;
+		white-space: pre;
+		resize: vertical;
+	}
+	& #screen {
+		height: 288px;
+		cursor: text;
+		overflow: auto;
+	}
+	& #shown {
+		margin: 0;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	& #prompt {
+		margin: 0;
+		display: flex;
+		white-space: pre;
+	}
+	& #line {
+		border: 0;
+		padding: 0;
+		width: 100%;
+		min-width: 0;
+		outline: none;
+		color: inherit;
+		line-height: 20px;
+		background: none;
+	}
+	& #program:focus-visible, & #screen:focus-within { border-color: #000000ff; }
+	& #menu {
+		z-index: 1;
+		list-style: none;
+		overflow-y: auto;
+		max-height: 180px;
+		padding: 8px 0px;
+		position: absolute;
+		white-space: pre;
+		& li {
+			cursor: pointer;
+			padding-right: 1ch;
+		}
+		& .dim { color: #666666ff; }
+		& [aria-selected] {
+			color: #ffffffff;
+			background-color: #000000ff;
+		}
+	}
+	& #keys {
+		gap: 8px;
+		display: flex;
+		margin-top: 8px;
+		justify-content: center;
+	}
+	& button {
+		border: 0;
+		padding: 0;
+		cursor: pointer;
+		color: #000000ff;
+		background: none;
+		&:hover { opacity: 0.64; }
+	}
+	& #keys pre {
+		margin: 0;
+		height: 4em;
+		font-weight: 900;
+		line-height: 100%;
+		font-size: 0.84rem;
+	}
+	& #keys button:active pre { /* A pressed key loses its bottom line and moves down one line */
+		height: 3em;
+		overflow: hidden;
+		padding-top: 1em;
+	}
+	& #note { font-size: 0.84rem; }
+	& #wide {
+		visibility: hidden;
+		position: absolute;
+	}
 	& .code {
-		margin-bottom: 16px;
-		display: inline-block;
-		& pre {
-			margin: 0;
-			tab-size: 4;
-			padding: 8px;
-			text-align: left;
-			border-radius: 4px;
-			display: inline-block;
-			border: 2px solid #666666ff;
-			background-color: #ffffffff;
-		}
+		gap: 16px;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
 	}
+}
+
+/* Characters every phone and computer draws the same width, for pfm. DejaVu Sans Mono, cut down to pfm's symbols. */
+@font-face {
+	font-family: "pfm";
+	src: url("assets/pfm/pfm.woff2");
 }
 
 /* Media queries */
