@@ -2,43 +2,40 @@
 const $ = (id) => document.getElementById(id);
 const program = $("program"), screen = $("screen"), ask = $("ask"), line = $("line"), menu = $("menu");
 
-const say = (text) => {
-	$("status").textContent = text;
-};
-
 /* The engine */
 
 let engine, next = "", busy = true;
-let began = 0, error = ""; // when pfm began to work, and the line of the program it stopped at
 
 function start() {
 	engine = new Worker("assets/pfm/engine.js");
 	engine.onmessage = ({ data: [what, text, rows] }) => {
 		if (what === "ready") {
 			if (!$("symbols").childElementCount) lay(rows);
-			engine.postMessage(["run", next]);
+			engine.postMessage(["run", next, across()]);
 		}
 		if (what === "print" && text !== "Type ? for help.\n") print(text); // the empty line says so here
-		if (what === "ask") wait(text, rows);
+		if (what === "ask") wait(text);
 		if (what === "menu") open(text, rows);
-		if (what === "crash") restart("That went too deep for a browser.", "TOO DEEP");
-		if (what === "missing") say("NOT LOADED | CHECK THE CONNECTION, THEN RELOAD");
+		if (what === "crash") restart("That went too deep for a browser.");
+		if (what === "missing") print("pfm did not load. Check the connection, and load the page again.\n");
 	};
 }
 
-function restart(why, state) {
+function restart(why) {
 	engine.terminate();
 	print(why + " Names are forgotten, so run the program again.\n");
 	setBusy(true);
-	halted = state;
 	start();
 }
 
-let halted = ""; // why pfm started again
+// across returns how many characters a graph may be across: 64, or fewer on a phone.
+function across() {
+	const inside = screen.clientWidth - 2 * parseFloat(getComputedStyle(screen).paddingLeft);
+	return Math.min(64, Math.floor(inside / $("wide").getBoundingClientRect().width * 10));
+}
 
 // print adds to the answers. pfm clears them as it would a terminal.
 function print(text) {
-	error ||= /^line \d+(?=: )/.exec(text)?.[0].toUpperCase() ?? "";
 	const parts = text.split("\x1b[H\x1b[2J");
 	if (parts.length > 1) screen.textContent = "";
 	screen.textContent += parts.at(-1);
@@ -46,25 +43,16 @@ function print(text) {
 }
 
 // wait shows a prompt, such as pfm> or n =, for the next line.
-function wait(prompt, names) {
-	const given = prompt !== "pfm> ", time = Math.round(performance.now() - began) + " MS";
+function wait(prompt) {
+	const given = prompt !== "pfm> ";
 	setBusy(false);
 	ask.textContent = prompt.trimEnd();
 	line.placeholder = given ? "Type a value, then press Enter" : "Type math here, like 2 + 2, or ? for help";
-	if (given) {
-		say("INPUT " + prompt.split(" ")[0]);
-		line.focus();
-	} else if (halted || !began) {
-		say(halted ? halted + " | NAMES CLEARED" : "READY");
-	} else {
-		say([error ? "ERROR AT " + error : "DONE", time, ...(names.length ? ["DEFINED " + names.join(", ")] : [])].join(" | "));
-	}
-	halted = "";
+	if (given) line.focus();
 }
 
 function setBusy(is) {
 	busy = is;
-	if (is) error = "";
 	$("run").disabled = $("enter").disabled = is;
 	$("stop").disabled = !is;
 }
@@ -74,13 +62,11 @@ function run() {
 	shut();
 	screen.textContent = "";
 	setBusy(true);
-	began = performance.now();
-	say("RUNNING");
-	engine.postMessage(["run", program.value]);
+	engine.postMessage(["run", program.value, across()]);
 }
 
 $("run").onclick = run;
-$("stop").onclick = () => restart("Stopped.", "STOPPED");
+$("stop").onclick = () => restart("Stopped.");
 
 /* The line under the answers */
 
@@ -96,8 +82,7 @@ $("machine").onsubmit = (e) => {
 	back = past.length;
 	line.value = "";
 	setBusy(true);
-	began = performance.now();
-	engine.postMessage(["line", text]);
+	engine.postMessage(["line", text, across()]);
 };
 
 function recall(step) {
@@ -227,12 +212,13 @@ const pack = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)))
 const unpack = (s) => new TextDecoder().decode(
 	Uint8Array.from(atob(s.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0)));
 
-const first = program.value;
-let example = "";
+// The programs in the examples: what comes after each pfm>.
+const examples = [...document.querySelectorAll("#examples pre")].map((shown) =>
+	[...shown.textContent.matchAll(/^pfm> (.*)/gm)].map((m) => m[1] + "\n").join(""));
 
 // load replaces the program, after asking if the reader wrote the one that is there.
 function load(text) {
-	const mine = program.value.trim() && ![first, example, text].includes(program.value);
+	const mine = program.value.trim() && ![...examples, text].includes(program.value);
 	if (mine && !confirm("Replace your program?")) return false;
 	program.value = text;
 	keep();
@@ -265,19 +251,15 @@ let name = "program.pfm"; // what the file is called
 $("open").onclick = () => $("file").click();
 $("file").onchange = async () => {
 	const file = $("file").files[0];
-	if (file && load(await file.text())) {
-		name = file.name;
-		say("OPENED " + name);
-	}
+	if (file && load(await file.text())) name = file.name;
 	$("file").value = "";
 };
 
 $("save").onclick = async () => {
 	try {
-		if (!await (window.showSaveFilePicker ? saveTo() : download())) return;
-		say("SAVED " + name);
+		await (window.showSaveFilePicker ? saveTo() : download());
 	} catch (e) {
-		if (e.name !== "AbortError") say("NOT SAVED | " + e.message); // AbortError is Cancel
+		if (e.name !== "AbortError") print("The file was not saved. " + e.message + "\n"); // AbortError is Cancel
 	}
 };
 
@@ -289,42 +271,41 @@ async function saveTo() {
 	await out.write(program.value);
 	await out.close();
 	name = file.name;
-	return true;
 }
 
 // download asks for a name, and puts the file where the browser puts downloads.
 function download() {
 	const typed = prompt("Save as:", name)?.trim();
-	if (!typed) return false;
+	if (!typed) return;
 	name = typed.includes(".") ? typed : typed + ".pfm";
 	const a = document.createElement("a");
 	a.href = URL.createObjectURL(new Blob([program.value]));
 	a.download = name;
 	a.click();
 	URL.revokeObjectURL(a.href);
-	return true;
 }
 
+// The link goes in the address bar too, for a browser that will not copy it.
 $("link").onclick = async () => {
 	history.replaceState(null, "", "#" + pack(program.value));
 	try {
 		await navigator.clipboard.writeText(location.href);
-		say("LINK COPIED");
 	} catch {
-		say("LINK IN ADDRESS BAR");
+		return;
 	}
+	$("link").textContent = "Copied";
+	setTimeout(() => {
+		$("link").textContent = "Copy Link";
+	}, 1500);
 };
 
-for (const b of document.querySelectorAll("#examples button")) {
+document.querySelectorAll("#examples button").forEach((b, i) => {
 	b.onclick = () => {
-		const text = b.parentElement.querySelector("pre").textContent + "\n";
-		if (busy || !load(text)) return;
-		example = text;
-		run();
-		$("machine").scrollIntoView();
+		if (load(examples[i])) $("machine").scrollIntoView();
 	};
-}
+});
 
-program.value = (location.hash && fromLink()) || localStorage.getItem("pfm") || first;
+const kept = localStorage.getItem("pfm") ?? "";
+program.value = (location.hash && fromLink()) || (examples.includes(kept) ? "" : kept); // an example is not the reader's own
 setBusy(true);
 start();

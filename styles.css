@@ -594,8 +594,9 @@ details {
 		background-color: #c0c0c0ff;
 		& fieldset {
 			min-width: 0;
-			margin: 0px 0px 8px 0px;
+			margin: 0;
 			padding: 4px 8px 8px 8px;
+			& + & { margin-top: 8px; }
 		}
 		& legend { font-weight: bold; }
 		& small {
@@ -612,7 +613,7 @@ details {
 		& .field { flex: 1; }
 	}
 	& .field { position: relative; }
-	& #program, & #screen, & #line, & #menu, & #ask, & #wide, & #symbols button, & #examples :is(pre, samp) {
+	& #program, & #screen, & #line, & #menu, & #ask, & #wide, & #symbols button, & #examples pre {
 		tab-size: 4;
 		font-size: 1rem;
 		line-height: 20px;
@@ -635,7 +636,7 @@ details {
 		resize: vertical;
 	}
 	& #screen {
-		height: 192px;
+		height: 416px; /* A graph fits */
 		overflow: auto;
 		margin-bottom: 8px;
 		white-space: pre-wrap;
@@ -663,6 +664,7 @@ details {
 		gap: 2px;
 		height: 152px; /* so the page does not jump when they load */
 		display: grid;
+		margin-top: 8px;
 		overflow-y: auto;
 		align-content: start;
 		grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
@@ -687,16 +689,6 @@ details {
 			background-color: #000080ff;
 		}
 	}
-	& #status {
-		margin: 0;
-		min-height: 1.2em;
-		padding: 2px 6px;
-		overflow: hidden;
-		white-space: nowrap;
-		text-overflow: ellipsis;
-		border: 1px inset #ffffffff;
-		font: 0.84rem "pfm", monospace, Lucida Console, Courier New;
-	}
 	& #wide {
 		visibility: hidden;
 		position: absolute;
@@ -717,9 +709,11 @@ details {
 			border: 2px solid #666666ff;
 			background-color: #ffffffff;
 		}
-		& pre { margin: 0; }
-		& samp { color: #000080ff; }
-		& button { margin: auto 0px 0px 0px; }
+		& pre {
+			margin: 0;
+			white-space: pre-wrap;
+		}
+		& button { margin: auto auto 0px auto; }
 	}
 	@media (pointer: coarse) { /* Room for a finger */
 		& button { padding: 8px 10px; }
@@ -741,6 +735,11 @@ details {
 	font-family: "pfm";
 	unicode-range: U+2224, U+2152;
 	src: url("assets/pfm/pfm-more.woff2");
+}
+@font-face { /* Dots and axes, for graphs */
+	font-family: "pfm";
+	unicode-range: U+2500, U+2502, U+253C, U+2800-28FF;
+	src: url("assets/pfm/pfm-dots.woff2");
 }
 
 /* Media queries */

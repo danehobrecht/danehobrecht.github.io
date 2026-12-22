@@ -63,28 +63,46 @@
 		<header>
 			<h1>Programming for Mathematicians</h1>
 			<h2>(.pfm)</h2>
-			<p>"Programming for Mathematicians", or <code>pfm</code> for short, is a mathematician, lab-friendly programming language. It is published under the <a target="_blank" href="https://github.com/danehobrecht/pfm/blob/main/LICENSE">GNU General Public License, version 3</a>.</p>
+			<p>"Programming for Mathematicians", or <code>pfm</code> for short, is a programming language whose notation is mathematics. It is published under the <a target="_blank" href="https://github.com/danehobrecht/pfm/blob/main/LICENSE">GNU General Public License, version 3</a>.</p>
 		</header>
 		<hr>
 		<h4>Examples:</h4>
 		<div id="examples">
 			<div>
 				<pre>
-20% of 64.50</pre>
-				<samp>129/10 = 12.9</samp>
+pfm&gt; let prime(n) = n &gt; 1 ∧ ∀d ∈ {2, …, n - 1}, d ∤ n
+pfm&gt; prime(91)
+false
+pfm&gt; prime(97)
+true</pre>
 				<button type="button">Try It</button>
 			</div>
 			<div>
 				<pre>
-interest(1000, 5%, 3)</pre>
-				<samp>1261/8 = 157.625</samp>
+pfm&gt; ∀n ∈ ℕ, Σₖ₌₁ⁿ k = n(n + 1)/2
+proved</pre>
 				<button type="button">Try It</button>
 			</div>
 			<div>
 				<pre>
-let h(t) = 6 + 40t - 16t²
-h(1)</pre>
-				<samp>30</samp>
+pfm&gt; y = x² - 2, -3 ≤ x ≤ 3
+ 8               │
+                 │
+   ⢸             │             ⡏
+ 6  ⡇            │            ⢸
+    ⠸⡀           │           ⢀⠇
+     ⢧           │           ⡼
+ 4   ⠈⡆          │          ⢰⠁
+      ⠱⡀         │          ⡎
+       ⢧         │         ⡼
+ 2     ⠘⣆        │        ⣰⠃
+        ⠘⡄       │       ⢠⠃
+         ⠸⡄      │      ⢠⠇
+ 0 ───────⠹⡄─────┼─────⢠⠏───────
+           ⠙⣆    │    ⣰⠋
+            ⠈⠳⣄  │  ⣠⠞⠁
+-2            ⠈⠙⠒⠲⠒⠋⠁
+   -3            0             3</pre>
 				<button type="button">Try It</button>
 			</div>
 		</div>
@@ -101,20 +119,12 @@ h(1)</pre>
 					<button type="button" id="save">Save As...</button>
 					<button type="button" id="link">Copy Link</button>
 				</div>
+				<div id="symbols" role="group" aria-label="Symbols"></div>
+				<small>Or type a colon and a name, as in <code>:multiply</code>, and pick from the menu.</small>
 				<div class="field">
-					<textarea id="program" rows="6" aria-label="Program" aria-controls="menu" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type a program here, one line at a time. Then press Run.&#10;&#10;New to pfm? Press Try It on an example above.">
-let smallest(n, d) = d if n/d ∈ ℤ, smallest(n, d + 1) otherwise
-let prime(n) = false if n = 1, smallest(n, 2) = n otherwise
-let n ∈ ℕ
-prime(n)
-</textarea>
+					<textarea id="program" rows="6" aria-label="Program" aria-controls="menu" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type a program here, one line at a time. Then press Run.&#10;&#10;New to pfm? Press Try It on an example above."></textarea>
 					<ul id="menu" role="listbox" aria-label="Symbols" hidden></ul>
 				</div>
-			</fieldset>
-			<fieldset>
-				<legend>Symbols</legend>
-				<div id="symbols"></div>
-				<small>Or type a colon and a name, as in <code>:root</code>, and pick from the menu.</small>
 			</fieldset>
 			<fieldset>
 				<legend>Answers</legend>
@@ -125,7 +135,6 @@ prime(n)
 					<button id="enter">Enter</button>
 				</div>
 			</fieldset>
-			<p id="status" role="status">LOADING</p>
 			<input id="file" type="file" accept=".pfm,.txt" aria-label="Open a program" hidden>
 			<span id="wide" aria-hidden="true">0000000000</span>
 		</form>

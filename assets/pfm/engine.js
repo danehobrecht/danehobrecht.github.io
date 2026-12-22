@@ -2,16 +2,12 @@
 // pfm is written in Go; "make dist" in its repository builds pfm.wasm.gz and wasm_exec.js.
 importScripts("wasm_exec.js");
 
-// Along with what pfm sends, the page gets every symbol at the start, and at each prompt, what is defined.
-self.pfmSend = (what, text) => {
-	if (what === "ready") postMessage([what, text, pfmSymbols()]);
-	else if (what === "ask") postMessage([what, text, pfmNames()]);
-	else postMessage([what, text]);
-};
+// Along with what pfm sends, the page gets every symbol at the start.
+self.pfmSend = (what, text) => postMessage([what, text, what === "ready" ? pfmSymbols() : []]);
 
-onmessage = ({ data: [what, text] }) => {
-	if (what === "run") pfmRun(text);
-	if (what === "line") pfmLine(text);
+onmessage = ({ data: [what, text, width] }) => {
+	if (what === "run") pfmRun(text, width);
+	if (what === "line") pfmLine(text, width);
 	if (what === "menu") postMessage(["menu", text, pfmMenu(text)]);
 };
 
