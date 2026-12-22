@@ -563,69 +563,120 @@ details {
 			& a:focus { outline-offset: 4px; }
 		}
 	}
-	& #try {
-		margin: 24px auto;
-		max-width: 672px;
-	}
+	& hr { max-width: 640px; }
 	& [hidden] { display: none; }
-	& .field { position: relative; }
-	& #program, & #screen, & .code pre, & #menu {
-		margin: 0;
-		padding: 8px;
+	& button { /* The gray, raised button of early browsers */
+		cursor: pointer;
+		font: inherit;
 		color: #000000ff;
-		text-align: left;
-		line-height: 20px;
-		border-radius: 4px;
-		box-sizing: border-box;
-		border: 2px solid #666666ff;
-		background-color: #ffffffff;
+		padding: 2px 10px;
+		border: 2px outset #ffffffff;
+		background-color: #c0c0c0ff;
+		&:active:enabled { border-style: inset; }
+		&:disabled {
+			cursor: default;
+			color: #808080ff;
+			text-shadow: 1px 1px #ffffffff;
+		}
+		&:focus-visible {
+			outline-offset: -5px;
+			outline: 1px dotted #000000ff;
+		}
 	}
-	& #program, & #screen, & #screen *, & .code pre, & #menu, & #wide {
+	& #machine {
+		padding: 8px;
+		margin: 24px auto;
+		max-width: 704px;
+		text-align: left;
+		position: relative;
+		box-sizing: border-box;
+		border: 2px outset #ffffffff;
+		background-color: #c0c0c0ff;
+		& fieldset {
+			min-width: 0;
+			margin: 0px 0px 8px 0px;
+			padding: 4px 8px 8px 8px;
+		}
+		& legend { font-weight: bold; }
+		& small {
+			display: block;
+			margin-top: 6px;
+		}
+	}
+	& .bar {
+		gap: 4px;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		& span { flex: 1; } /* Run and Stop at the left, files at the right */
+		& .field { flex: 1; }
+	}
+	& .field { position: relative; }
+	& #program, & #screen, & #line, & #menu, & #ask, & #wide, & #symbols button, & #examples :is(pre, samp) {
 		tab-size: 4;
 		font-size: 1rem;
+		line-height: 20px;
 		font-family: "pfm", monospace, Lucida Console, Courier New;
+	}
+	& #program, & #screen, & #line, & #menu {
+		margin: 0;
+		padding: 6px;
+		color: #000000ff;
+		box-sizing: border-box;
+		border: 2px inset #ffffffff;
+		background-color: #ffffffff;
 	}
 	& #program {
 		width: 100%;
 		display: block;
 		overflow: auto;
+		margin-top: 8px;
 		white-space: pre;
 		resize: vertical;
 	}
 	& #screen {
-		height: 288px;
-		cursor: text;
+		height: 192px;
 		overflow: auto;
-	}
-	& #shown {
-		margin: 0;
+		margin-bottom: 8px;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
-	}
-	& #prompt {
-		margin: 0;
-		display: flex;
-		white-space: pre;
+		&:empty::before {
+			color: #666666ff;
+			content: "Answers appear here.";
+		}
 	}
 	& #line {
-		border: 0;
-		padding: 0;
 		width: 100%;
-		min-width: 0;
-		outline: none;
-		color: inherit;
-		line-height: 20px;
-		background: none;
+		display: block;
 	}
-	& #program:focus-visible, & #screen:focus-within { border-color: #000000ff; }
+	& :is(#program, #screen, #line):focus-visible { outline: 1px solid #000080ff; }
+	& #ask { white-space: pre; }
+	& ::placeholder {
+		opacity: 1;
+		color: #666666ff;
+	}
+	& #machine code {
+		font-size: inherit;
+		font-family: "pfm", monospace, Lucida Console, Courier New;
+	}
+	& #symbols {
+		gap: 2px;
+		height: 152px; /* so the page does not jump when they load */
+		display: grid;
+		overflow-y: auto;
+		align-content: start;
+		grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
+		& button { padding: 2px 0px; }
+	}
 	& #menu {
 		z-index: 1;
+		padding: 2px;
 		list-style: none;
 		overflow-y: auto;
-		max-height: 180px;
-		padding: 8px 0px;
+		max-height: 168px;
 		position: absolute;
 		white-space: pre;
+		border: 2px outset #ffffffff;
 		& li {
 			cursor: pointer;
 			padding-right: 1ch;
@@ -633,46 +684,51 @@ details {
 		& .dim { color: #666666ff; }
 		& [aria-selected] {
 			color: #ffffffff;
-			background-color: #000000ff;
+			background-color: #000080ff;
 		}
 	}
-	& #keys {
-		gap: 8px;
-		display: flex;
-		margin-top: 8px;
-		justify-content: center;
-	}
-	& button {
-		border: 0;
-		padding: 0;
-		cursor: pointer;
-		color: #000000ff;
-		background: none;
-		&:hover { opacity: 0.64; }
-	}
-	& #keys pre {
+	& #status {
 		margin: 0;
-		height: 4em;
-		font-weight: 900;
-		line-height: 100%;
-		font-size: 0.84rem;
-	}
-	& #keys button:active pre { /* A pressed key loses its bottom line and moves down one line */
-		height: 3em;
+		min-height: 1.2em;
+		padding: 2px 6px;
 		overflow: hidden;
-		padding-top: 1em;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		border: 1px inset #ffffffff;
+		font: 0.84rem "pfm", monospace, Lucida Console, Courier New;
 	}
-	& #note { font-size: 0.84rem; }
 	& #wide {
 		visibility: hidden;
 		position: absolute;
 	}
-	& .code {
+	& #examples {
 		gap: 16px;
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
+		align-items: stretch;
 		justify-content: center;
+		& div {
+			gap: 8px;
+			padding: 8px;
+			display: flex;
+			text-align: left;
+			flex-direction: column;
+			align-items: flex-start;
+			border: 2px solid #666666ff;
+			background-color: #ffffffff;
+		}
+		& pre { margin: 0; }
+		& samp { color: #000080ff; }
+		& button { margin: auto 0px 0px 0px; }
+	}
+	@media (pointer: coarse) { /* Room for a finger */
+		& button { padding: 8px 10px; }
+		& .bar span { flex: none; }
+		& #symbols {
+			height: 190px;
+			grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+			& button { padding: 8px 0px; }
+		}
 	}
 }
 
@@ -680,6 +736,11 @@ details {
 @font-face {
 	font-family: "pfm";
 	src: url("assets/pfm/pfm.woff2");
+}
+@font-face { /* Two that it lacks, from DejaVu Sans */
+	font-family: "pfm";
+	unicode-range: U+2224, U+2152;
+	src: url("assets/pfm/pfm-more.woff2");
 }
 
 /* Media queries */

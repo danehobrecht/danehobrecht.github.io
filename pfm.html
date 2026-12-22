@@ -63,8 +63,74 @@
 		<header>
 			<h1>Programming for Mathematicians</h1>
 			<h2>(.pfm)</h2>
-			<p>"Programming for Mathematicians", or <code>pfm</code> for short, is a mathematician, lab-friendly programming language.<br><br>It is inspired by:</p>
+			<p>"Programming for Mathematicians", or <code>pfm</code> for short, is a mathematician, lab-friendly programming language. It is published under the <a target="_blank" href="https://github.com/danehobrecht/pfm/blob/main/LICENSE">GNU General Public License, version 3</a>.</p>
 		</header>
+		<hr>
+		<h4>Examples:</h4>
+		<div id="examples">
+			<div>
+				<pre>
+20% of 64.50</pre>
+				<samp>129/10 = 12.9</samp>
+				<button type="button">Try It</button>
+			</div>
+			<div>
+				<pre>
+interest(1000, 5%, 3)</pre>
+				<samp>1261/8 = 157.625</samp>
+				<button type="button">Try It</button>
+			</div>
+			<div>
+				<pre>
+let h(t) = 6 + 40t - 16t²
+h(1)</pre>
+				<samp>30</samp>
+				<button type="button">Try It</button>
+			</div>
+		</div>
+		<p><a target="_blank" href="https://github.com/danehobrecht/pfm/blob/main/doc/guide.md">The guide</a> teaches pfm from the start. The code is on <a target="_blank" href="https://github.com/danehobrecht/pfm">GitHub</a>.</p>
+		<hr>
+		<form id="machine">
+			<fieldset>
+				<legend>Program</legend>
+				<div class="bar">
+					<button type="button" id="run"><b>Run</b></button>
+					<button type="button" id="stop" disabled>Stop</button>
+					<span></span>
+					<button type="button" id="open">Open...</button>
+					<button type="button" id="save">Save As...</button>
+					<button type="button" id="link">Copy Link</button>
+				</div>
+				<div class="field">
+					<textarea id="program" rows="6" aria-label="Program" aria-controls="menu" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type a program here, one line at a time. Then press Run.&#10;&#10;New to pfm? Press Try It on an example above.">
+let smallest(n, d) = d if n/d ∈ ℤ, smallest(n, d + 1) otherwise
+let prime(n) = false if n = 1, smallest(n, 2) = n otherwise
+let n ∈ ℕ
+prime(n)
+</textarea>
+					<ul id="menu" role="listbox" aria-label="Symbols" hidden></ul>
+				</div>
+			</fieldset>
+			<fieldset>
+				<legend>Symbols</legend>
+				<div id="symbols"></div>
+				<small>Or type a colon and a name, as in <code>:root</code>, and pick from the menu.</small>
+			</fieldset>
+			<fieldset>
+				<legend>Answers</legend>
+				<pre id="screen" tabindex="0" aria-label="Answers" aria-live="polite"></pre>
+				<div class="bar">
+					<label id="ask" for="line">pfm&gt;</label>
+					<div class="field"><input id="line" role="combobox" aria-expanded="false" aria-controls="menu" enterkeyhint="go" placeholder="Type math here, like 2 + 2, or ? for help" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+					<button id="enter">Enter</button>
+				</div>
+			</fieldset>
+			<p id="status" role="status">LOADING</p>
+			<input id="file" type="file" accept=".pfm,.txt" aria-label="Open a program" hidden>
+			<span id="wide" aria-hidden="true">0000000000</span>
+		</form>
+		<hr>
+		<p>Inspired by:</p>
 		<div id="books">
 			<div>
 				<a target="_blank" href="https://www.amazon.com/dp/1352010275"><img alt="Engineering Mathematics, by K. A. Stroud with Dexter J. Booth" src="https://m.media-amazon.com/images/P/1352010275.01._SCLZZZZZZZ_SX500_.jpg"></a>
@@ -75,55 +141,6 @@
 				<p>&copy; 2018 by Richard Hammack; Licensed under a Creative Commons Attribution-NonCommercial-NoDerivative 4.0 License</p>
 			</div>
 		</div>
-		<div id="try">
-			<div class="field">
-				<textarea id="program" rows="8" aria-label="Program" aria-controls="menu" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">
-let smallest(n, d) = d if n/d ∈ ℤ, smallest(n, d + 1) otherwise
-let prime(n) = false if n = 1, smallest(n, 2) = n otherwise
-let n ∈ ℕ
-prime(n)
-</textarea>
-				<ul id="menu" role="listbox" aria-label="Symbols" hidden></ul>
-			</div>
-			<div id="keys">
-				<button type="button" id="run" aria-label="Run"><pre> ______ 
-||Run ||
-||____||
-|/____\|</pre></button><button type="button" id="open" aria-label="Open"><pre> ______ 
-||Open||
-||____||
-|/____\|</pre></button><button type="button" id="save" aria-label="Save"><pre> ______ 
-||Save||
-||____||
-|/____\|</pre></button><button type="button" id="link" aria-label="Link"><pre> ______ 
-||Link||
-||____||
-|/____\|</pre></button>
-			</div>
-			<p id="note" role="status">For a symbol, type a colon and its name, like :sum.</p>
-			<div id="screen">
-				<pre id="shown" aria-live="polite"></pre>
-				<form id="prompt" class="field">
-					<label id="ask" for="line"></label><input id="line" role="combobox" aria-expanded="false" aria-controls="menu" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="go" spellcheck="false">
-				</form>
-			</div>
-			<input id="file" type="file" accept=".pfm,.txt" aria-label="Open a program" hidden>
-			<span id="wide" aria-hidden="true">0000000000</span>
-		</div>
-		<h4>Examples:</h4>
-		<div class="code">
-			<button type="button"><pre>
-20% of 64.50
-$ 129/10 = 12.9</pre></button>
-			<button type="button"><pre>
-interest(1000, 5%, 3)
-$ 1261/8 = 157.625</pre></button>
-			<button type="button"><pre>
-let h(t) = 6 + 40t - 16t²
-h(1)
-$ 30</pre></button>
-		</div>
-		<p><a target="_blank" href="https://github.com/danehobrecht/pfm/blob/main/doc/guide.md">The guide</a> teaches pfm from the start.</p>
 		<script type="module" src="assets/pfm/pfm.js"></script>
 	</body>
 </html>

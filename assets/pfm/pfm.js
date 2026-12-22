@@ -1,81 +1,102 @@
-// The page's side of pfm: the program, the prompt under it, and the menu of symbols.
+// The page's side of pfm: the program, the answers, the symbols, and their menu.
 const $ = (id) => document.getElementById(id);
-const program = $("program"), screen = $("screen"), shown = $("shown"), ask = $("ask"), line = $("line");
-const menu = $("menu"), note = $("note");
+const program = $("program"), screen = $("screen"), ask = $("ask"), line = $("line"), menu = $("menu");
+
+const say = (text) => {
+	$("status").textContent = text;
+};
 
 /* The engine */
 
 let engine, next = "", busy = true;
+let began = 0, error = ""; // when pfm began to work, and the line of the program it stopped at
 
 function start() {
 	engine = new Worker("assets/pfm/engine.js");
 	engine.onmessage = ({ data: [what, text, rows] }) => {
-		if (what === "ready") engine.postMessage(["run", next]);
-		if (what === "print") print(text);
-		if (what === "ask") wait(text);
+		if (what === "ready") {
+			if (!$("symbols").childElementCount) lay(rows);
+			engine.postMessage(["run", next]);
+		}
+		if (what === "print" && text !== "Type ? for help.\n") print(text); // the empty line says so here
+		if (what === "ask") wait(text, rows);
 		if (what === "menu") open(text, rows);
-		if (what === "crash") restart("That went too deep for a browser. Names are forgotten: run the program again.\n");
-		if (what === "missing") print("pfm did not load. Check the connection, and load the page again.\n");
+		if (what === "crash") restart("That went too deep for a browser.", "TOO DEEP");
+		if (what === "missing") say("NOT LOADED | CHECK THE CONNECTION, THEN RELOAD");
 	};
 }
 
-function restart(why) {
+function restart(why, state) {
 	engine.terminate();
-	print(why);
-	next = "";
+	print(why + " Names are forgotten, so run the program again.\n");
+	setBusy(true);
+	halted = state;
 	start();
 }
 
-// print adds to the screen. pfm clears it as it would a terminal.
+let halted = ""; // why pfm started again
+
+// print adds to the answers. pfm clears them as it would a terminal.
 function print(text) {
+	error ||= /^line \d+(?=: )/.exec(text)?.[0].toUpperCase() ?? "";
 	const parts = text.split("\x1b[H\x1b[2J");
-	if (parts.length > 1) shown.textContent = "";
-	shown.textContent += parts.at(-1);
+	if (parts.length > 1) screen.textContent = "";
+	screen.textContent += parts.at(-1);
 	screen.scrollTop = screen.scrollHeight;
 }
 
 // wait shows a prompt, such as pfm> or n =, for the next line.
-function wait(prompt) {
+function wait(prompt, names) {
+	const given = prompt !== "pfm> ", time = Math.round(performance.now() - began) + " MS";
 	setBusy(false);
-	ask.textContent = prompt;
-	screen.scrollTop = screen.scrollHeight;
-	if (prompt !== "pfm> ") line.focus();
+	ask.textContent = prompt.trimEnd();
+	line.placeholder = given ? "Type a value, then press Enter" : "Type math here, like 2 + 2, or ? for help";
+	if (given) {
+		say("INPUT " + prompt.split(" ")[0]);
+		line.focus();
+	} else if (halted || !began) {
+		say(halted ? halted + " | NAMES CLEARED" : "READY");
+	} else {
+		say([error ? "ERROR AT " + error : "DONE", time, ...(names.length ? ["DEFINED " + names.join(", ")] : [])].join(" | "));
+	}
+	halted = "";
 }
 
 function setBusy(is) {
 	busy = is;
-	line.readOnly = is;
-	if (is) ask.textContent = "";
-	$("run").firstElementChild.textContent = key(is ? "Stop" : "Run ");
-	$("run").setAttribute("aria-label", is ? "Stop" : "Run");
+	if (is) error = "";
+	$("run").disabled = $("enter").disabled = is;
+	$("stop").disabled = !is;
 }
 
 function run() {
+	if (busy) return;
 	shut();
-	shown.textContent = "";
+	screen.textContent = "";
 	setBusy(true);
+	began = performance.now();
+	say("RUNNING");
 	engine.postMessage(["run", program.value]);
 }
 
-$("run").onclick = () => {
-	if (!busy) return run();
-	restart("Stopped. Names are forgotten: run the program again.\n");
-};
+$("run").onclick = run;
+$("stop").onclick = () => restart("Stopped.", "STOPPED");
 
-/* The prompt */
+/* The line under the answers */
 
 const past = [];
 let back = 0;
 
-$("prompt").onsubmit = (e) => {
+$("machine").onsubmit = (e) => {
 	e.preventDefault();
 	if (busy) return;
 	const text = line.value;
-	print(ask.textContent + text + "\n");
+	print(ask.textContent + " " + text + "\n");
 	if (text.trim() && text !== past.at(-1)) past.push(text);
 	back = past.length;
 	line.value = "";
 	setBusy(true);
+	began = performance.now();
 	engine.postMessage(["line", text]);
 };
 
@@ -93,21 +114,34 @@ line.addEventListener("keydown", (e) => {
 	e.preventDefault();
 });
 
-screen.onclick = () => {
-	if (getSelection().isCollapsed) line.focus();
-};
+/* The symbols: a button for each, and a menu, which a colon opens */
 
-/* The menu of symbols, which a colon opens */
+let field = program, before = "", rows = [], pick = 0; // field is where the cursor is, or was last
 
-let field = line, before = "", rows = [], pick = 0;
+// lay makes the buttons, from pfm's own list of symbols.
+function lay(symbols) {
+	$("symbols").append(...symbols.map(([shown, types, name]) => {
+		const b = document.createElement("button");
+		b.type = "button";
+		b.title = ":" + name;
+		b.ariaLabel = name;
+		b.textContent = shown;
+		b.onmousedown = (e) => e.preventDefault(); // so the field keeps the cursor
+		b.onclick = () => {
+			field.focus();
+			field.setRangeText(types, field.selectionStart, field.selectionEnd, "end");
+			field.dispatchEvent(new Event("input"));
+		};
+		return b;
+	}));
+}
 
 // upTo returns the line in f as far as the cursor.
 const upTo = (f) => f.value.slice(0, f.selectionStart).split("\n").at(-1);
 
-function look(f) {
+function look() {
 	shut();
-	field = f;
-	before = upTo(f);
+	before = upTo(field);
 	if (before.includes(":")) engine.postMessage(["menu", before]);
 }
 
@@ -121,26 +155,27 @@ function open(text, list) {
 		row.role = "option";
 		row.className = dim ? "dim" : "";
 		row.textContent = " " + symbol + "  " + name;
-		row.onpointerdown = (e) => {
-			e.preventDefault(); // so the field keeps the cursor
-		};
+		row.onpointerdown = row.onmousedown = (e) => e.preventDefault();
 		row.onclick = () => take(i);
 		return row;
 	}));
 	field.parentElement.append(menu);
+	menu.hidden = false;
+	place(text);
+	field.setAttribute("aria-expanded", "true");
+	choose(0);
+}
+
+// place puts the menu under the colon.
+function place(text) {
 	// Marks such as the repeat bar take no column.
 	const column = [...text.slice(0, text.lastIndexOf(":")).replace(/[\p{Mn}\p{Cf}]/gu, "")].length;
 	const above = field.value.slice(0, field.selectionStart).split("\n").length;
-	menu.hidden = false;
-	const most = field.parentElement.clientWidth - menu.offsetWidth;
-	const wide = $("wide").getBoundingClientRect().width / 10;
 	const style = getComputedStyle(field), edge = field.clientLeft + parseFloat(style.paddingLeft);
-	const left = field.offsetLeft + edge + column * wide - field.scrollLeft;
+	const left = edge + column * $("wide").getBoundingClientRect().width / 10 - field.scrollLeft;
+	const most = field.parentElement.clientWidth - menu.offsetWidth;
 	menu.style.left = Math.max(0, Math.min(left, most)) + "px";
 	menu.style.top = field.offsetTop + edge + above * parseFloat(style.lineHeight) - field.scrollTop + 4 + "px";
-	field.setAttribute("aria-expanded", "true");
-	choose(0);
-	if (field === line) screen.scrollTop = screen.scrollHeight;
 }
 
 function choose(i) {
@@ -175,8 +210,11 @@ function press(e) {
 }
 
 for (const f of [program, line]) {
+	f.addEventListener("focus", () => {
+		field = f;
+	});
 	f.addEventListener("keydown", press, true);
-	f.addEventListener("input", () => look(f));
+	f.addEventListener("input", look);
 	f.addEventListener("blur", shut);
 	f.addEventListener("click", shut);
 	f.addEventListener("scroll", shut);
@@ -190,11 +228,12 @@ const unpack = (s) => new TextDecoder().decode(
 	Uint8Array.from(atob(s.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0)));
 
 const first = program.value;
-const mine = () => program.value.trim() && program.value !== first && program.value !== example;
 let example = "";
 
+// load replaces the program, after asking if the reader wrote the one that is there.
 function load(text) {
-	if (mine() && program.value !== text && !confirm("Replace your program?")) return false;
+	const mine = program.value.trim() && ![first, example, text].includes(program.value);
+	if (mine && !confirm("Replace your program?")) return false;
 	program.value = text;
 	keep();
 	return true;
@@ -209,7 +248,7 @@ function fromLink() {
 	try {
 		return unpack(location.hash.slice(1));
 	} catch {
-		note.textContent = "That link is damaged.";
+		print("That link is damaged, so its program did not load.\n");
 		return "";
 	}
 }
@@ -218,50 +257,72 @@ program.addEventListener("input", keep);
 program.addEventListener("keydown", (e) => {
 	if (e.defaultPrevented || e.key !== "Enter" || !(e.ctrlKey || e.metaKey)) return;
 	e.preventDefault();
-	if (!busy) run();
+	run();
 });
+
+let name = "program.pfm"; // what the file is called
 
 $("open").onclick = () => $("file").click();
 $("file").onchange = async () => {
 	const file = $("file").files[0];
-	if (file && load(await file.text())) note.textContent = "Opened " + file.name + ".";
+	if (file && load(await file.text())) {
+		name = file.name;
+		say("OPENED " + name);
+	}
 	$("file").value = "";
 };
 
-$("save").onclick = () => {
+$("save").onclick = async () => {
+	try {
+		if (!await (window.showSaveFilePicker ? saveTo() : download())) return;
+		say("SAVED " + name);
+	} catch (e) {
+		if (e.name !== "AbortError") say("NOT SAVED | " + e.message); // AbortError is Cancel
+	}
+};
+
+// saveTo lets the reader choose where the file goes. Only some browsers can.
+async function saveTo() {
+	const types = [{ description: "pfm program", accept: { "text/plain": [".pfm"] } }];
+	const file = await showSaveFilePicker({ suggestedName: name, types });
+	const out = await file.createWritable();
+	await out.write(program.value);
+	await out.close();
+	name = file.name;
+	return true;
+}
+
+// download asks for a name, and puts the file where the browser puts downloads.
+function download() {
+	const typed = prompt("Save as:", name)?.trim();
+	if (!typed) return false;
+	name = typed.includes(".") ? typed : typed + ".pfm";
 	const a = document.createElement("a");
 	a.href = URL.createObjectURL(new Blob([program.value]));
-	a.download = "program.pfm";
+	a.download = name;
 	a.click();
 	URL.revokeObjectURL(a.href);
-	note.textContent = "Saved program.pfm.";
-};
+	return true;
+}
 
 $("link").onclick = async () => {
 	history.replaceState(null, "", "#" + pack(program.value));
 	try {
 		await navigator.clipboard.writeText(location.href);
-		note.textContent = "Copied a link to this program.";
+		say("LINK COPIED");
 	} catch {
-		note.textContent = "The link to this program is in the address bar.";
+		say("LINK IN ADDRESS BAR");
 	}
 };
 
-// An example is lines to type, then answers, which start with $.
-for (const b of document.querySelectorAll(".code button")) {
+for (const b of document.querySelectorAll("#examples button")) {
 	b.onclick = () => {
-		const text = b.textContent.trim().split("\n").filter((l) => !l.startsWith("$")).join("\n") + "\n";
-		if (!load(text)) return;
+		const text = b.parentElement.querySelector("pre").textContent + "\n";
+		if (busy || !load(text)) return;
 		example = text;
-		if (!busy) run();
-		$("try").scrollIntoView({ block: "nearest" });
+		run();
+		$("machine").scrollIntoView();
 	};
-}
-
-// key draws a computer key, like the ones on the rest of the site.
-function key(name) {
-	const bar = "_".repeat(name.length);
-	return ` ${bar}__ \n||${name}||\n||${bar}||\n|/${bar}\\|`;
 }
 
 program.value = (location.hash && fromLink()) || localStorage.getItem("pfm") || first;
