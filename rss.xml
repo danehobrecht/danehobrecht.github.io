@@ -10,6 +10,24 @@
 		<managingEditor>dhobrech@uci.edu (Dane Hobrecht)</managingEditor>
 		<atom:link href="https://danehobrecht.github.io/rss.xml" rel="self" type="application/rss+xml"/>
 		<item>
+			<title>INSTANT</title>
+			<link>https://danehobrecht.github.io/blog.html#instant</link>
+			<pubDate>Fri, 18 Dec 2026 16:48:44 PST</pubDate>
+			<guid>https://danehobrecht.github.io/blog.html#instant</guid>
+		</item>
+		<item>
+			<title>IMAGE</title>
+			<link>https://danehobrecht.github.io/blog.html#IMAGE</link>
+			<pubDate>Sun, 23 Aug 2026 10:15:44 PDT</pubDate>
+			<guid>https://danehobrecht.github.io/blog.html#IMAGE</guid>
+		</item>
+		<item>
+			<title>TODO</title>
+			<link>https://danehobrecht.github.io/blog.html#todo</link>
+			<pubDate>Fri, 24 Jul 2026 20:49:23 PDT</pubDate>
+			<guid>https://danehobrecht.github.io/blog.html#todo</guid>
+		</item>
+		<item>
 			<title>JOY MY LORD</title>
 			<link>https://danehobrecht.github.io/blog.html#joy-my-lord</link>
 			<pubDate>Fri, 20 Mar 2026 17:38:18 PDT</pubDate>
