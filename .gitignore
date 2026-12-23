@@ -1,3 +1,4 @@
 *.swp
 .DS_Store
-SECONDARY/
+SECONDARY/*
+!SECONDARY/.gitkeep
