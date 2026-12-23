@@ -94,9 +94,21 @@ details {
 	& summary {
 		width: 36px;
 		cursor: pointer;
+		list-style: none;
 		user-select: none;
 		margin-bottom: 12px;
+		&::-webkit-details-marker { display: none; }
+		&::before { /* Drawn, as the native arrow's width varies by font and state */
+			content: "";
+			width: 0.6em;
+			height: 0.6em;
+			margin-right: 0.4em;
+			display: inline-block;
+			background-color: #000000ff;
+			clip-path: polygon(0 0, 100% 50%, 0 100%);
+		}
 	}
+	&[open] summary::before { transform: rotate(90deg); }
 }
 
 /* Classes and IDs */
