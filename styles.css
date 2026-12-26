@@ -737,9 +737,9 @@ details {
 	font-family: "pfm";
 	src: url("assets/pfm/pfm.woff2");
 }
-@font-face { /* Two that it lacks, from DejaVu Sans */
+@font-face { /* Three that it lacks, from DejaVu Sans */
 	font-family: "pfm";
-	unicode-range: U+2224, U+2152;
+	unicode-range: U+141F, U+2224, U+2152;
 	src: url("assets/pfm/pfm-more.woff2");
 }
 @font-face { /* Dots and axes, for graphs */
