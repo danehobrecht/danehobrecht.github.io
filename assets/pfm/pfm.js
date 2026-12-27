@@ -42,14 +42,16 @@ function print(text) {
 	screen.scrollTop = screen.scrollHeight;
 }
 
-// wait shows a prompt, such as pfm> or n =, for the next line.
+// wait shows a prompt, such as pfm>, n =, or ...> when a statement goes on, for the next line.
 function wait(prompt) {
-	const given = prompt !== "pfm> ";
 	setBusy(false);
-	ask.textContent = prompt.trimEnd();
-	line.placeholder = given ? "Type a value, then press Enter" : "Type math here, like 2 + 2, or ? for help";
-	if (given) line.focus();
+	ask.textContent = prompt.slice(0, -1); // all but the last space, so ...> keeps its indent
+	line.placeholder = goingOn() ? "Type the next line" :
+		prompt === "pfm> " ? "Type math here, like 2 + 2, or ? for help" : "Type a value, then press Enter";
+	if (prompt !== "pfm> ") line.focus();
 }
+
+const goingOn = () => ask.textContent.startsWith("...>");
 
 function setBusy(is) {
 	busy = is;
@@ -78,7 +80,8 @@ $("machine").onsubmit = (e) => {
 	if (busy) return;
 	const text = line.value;
 	print(ask.textContent + " " + text + "\n");
-	if (text.trim() && text !== past.at(-1)) past.push(text);
+	if (text.trim() && goingOn()) past.push(past.pop().replace(/\s*#.*/, "") + " " + text); // one statement
+	else if (text.trim() && text !== past.at(-1)) past.push(text);
 	back = past.length;
 	line.value = "";
 	setBusy(true);
