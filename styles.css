@@ -98,7 +98,7 @@ details {
 		user-select: none;
 		margin-bottom: 12px;
 		&::-webkit-details-marker { display: none; }
-		&::before { /* Drawn, as the native arrow's width varies by font and state */
+		&::before {
 			content: "";
 			width: 0.6em;
 			height: 0.6em;
@@ -212,7 +212,6 @@ details {
 	text-decoration: none;
 }
 
-/* No white in the gap between "Dane" and "Enter" (columns 22 to 30 of the top half). */
 #name pre {
 	background:
 		linear-gradient(to right, #ffffffa3 21ch, transparent 21ch 30ch, #ffffffa3 30ch) top / 100% 50% no-repeat,
@@ -225,7 +224,7 @@ details {
 	 * width: auto;
 	 * height: auto;
 	 */
-	max-width: 216px;
+	max-width: 184px;
 	vertical-align: middle;
 }
 
@@ -572,7 +571,7 @@ details {
 	}
 	& hr { max-width: 640px; }
 	& [hidden] { display: none; }
-	& button { /* The gray, raised button of early browsers */
+	& button {
 		cursor: pointer;
 		font: inherit;
 		color: #000000ff;
@@ -616,7 +615,7 @@ details {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		& span { flex: 1; } /* Run and Stop at the left, files at the right */
+		& span { flex: 1; }
 		& .field { flex: 1; }
 	}
 	& .field { position: relative; }
@@ -643,7 +642,7 @@ details {
 		resize: vertical;
 	}
 	& #screen {
-		height: 416px; /* A graph fits */
+		height: 416px;
 		overflow: auto;
 		margin-bottom: 8px;
 		white-space: pre-wrap;
@@ -669,7 +668,7 @@ details {
 	}
 	& #symbols {
 		gap: 2px;
-		height: 152px; /* so the page does not jump when they load */
+		height: 152px;
 		display: grid;
 		margin-top: 8px;
 		overflow-y: auto;
@@ -722,7 +721,7 @@ details {
 		}
 		& button { margin: auto auto 0px auto; }
 	}
-	@media (pointer: coarse) { /* Room for a finger */
+	@media (pointer: coarse) {
 		& button { padding: 8px 10px; }
 		& .bar span { flex: none; }
 		& #symbols {
@@ -733,23 +732,24 @@ details {
 	}
 }
 
-/* Characters every phone and computer draws the same width, for pfm. DejaVu Sans Mono, cut down to pfm's symbols. */
 @font-face {
 	font-family: "pfm";
 	src: url("assets/pfm/pfm.woff2");
 }
-@font-face { /* Three that it lacks, from DejaVu Sans */
+@font-face {
 	font-family: "pfm";
 	unicode-range: U+141F, U+2224, U+2152;
 	src: url("assets/pfm/pfm-more.woff2");
 }
-@font-face { /* Dots and axes, for graphs */
+@font-face {
 	font-family: "pfm";
 	unicode-range: U+2500, U+2502, U+253C, U+2800-28FF;
 	src: url("assets/pfm/pfm-dots.woff2");
 }
 
 /* Media queries */
+
+@media screen and (min-width: 769px) { body { zoom: clamp(0.8, 100vh / 648px, 1); } }
 
 @media screen and (max-width: 359px) { pre { font-size: 0.72rem; } }
 
