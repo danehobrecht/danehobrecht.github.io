@@ -232,6 +232,7 @@ details {
 #socials {
 	font-size: 0; /* Remove whitespace between image anchor links */
 	padding-top: 4px;
+	padding-bottom: 16px;
 	& img {
 		width: 24px;
 		height: 24px;
