@@ -1,17 +1,10 @@
-// Pressing a key in the name at the top flips it, up or down, until the
-// press ends. The name is one block of text, so the pressed key is found by
-// its row and column, and the block is redrawn with that key flipped.
-
 const pre = document.querySelector('#name pre');
 const art = pre.textContent;
 const lines = art.split('\n');
 
-// The keys, row by row, in groups of touching keys. Groups are 9 spaces apart.
 const rows = [[['D ', 'A ', 'N ', 'E '], [' Enter ']], [['H ', 'O ', 'B ', 'R ', 'E ', 'C ', 'H ', 'T ']]];
 const gap = 9;
 
-// Each key's row, column, and label, and whether the page drew it down
-// (no top edge above its label).
 const keys = [];
 rows.forEach((groups, row) => {
 	let col = 0;
@@ -24,7 +17,6 @@ rows.forEach((groups, row) => {
 	});
 });
 
-// face returns a key's four lines, without the edges it shares with its neighbors.
 function face(label, down) {
 	const bar = '_'.repeat(label.length);
 	return down
@@ -32,7 +24,6 @@ function face(label, down) {
 		: ['_' + bar + '_', '|' + label + '|', '|' + bar + '|', '/' + bar + '\\'];
 }
 
-// draw returns the whole name, with flipped drawn the other way.
 function draw(flipped) {
 	const out = [];
 	rows.forEach((groups, row) => {
@@ -54,8 +45,6 @@ function draw(flipped) {
 	return out.join('\n');
 }
 
-// press flips the key under the pointer, if any. Holding the button and
-// dragging moves the press from key to key.
 let pressing = false;
 function press(e) {
 	const box = pre.getBoundingClientRect();
