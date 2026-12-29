@@ -7,6 +7,7 @@ html {
 	overflow-wrap: break-word;
 	background-size: 24px 24px;
 	font-family: Georgia, serif;
+	-webkit-text-size-adjust: 100%;
 	-webkit-tap-highlight-color: transparent;
 	background-image:
 		linear-gradient(#f4f4faff 1px, transparent 0),
@@ -749,13 +750,9 @@ details {
 
 /* Media queries */
 
-@media screen and (min-width: 769px) { body { zoom: clamp(0.8, 100vh / 648px, 1); } }
+@media screen and (hover: hover) { body { zoom: clamp(0.8, 100vh / 648px, 1); } }
 
-@media screen and (max-width: 359px) { pre { font-size: 0.72rem; } }
-
-@media screen and (min-width: 401px) and (max-width: 440px) { pre { font-size: 0.96rem; } }
-
-@media screen and (min-width: 360px) and (max-width: 400px) { pre { font-size: 0.84rem; } }
+@media screen and (max-width: 540px) { pre { font-size: min(0.84rem, 3.44vw); } }
 
 @media screen and (max-width: 720px) { /* Rudimentary tablet accommodation */
 	.prompt-print {
